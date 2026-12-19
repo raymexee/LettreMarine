@@ -18,6 +18,10 @@
 </head>
 
 <body>
+  <!-- Le ciel de nuit (invisible au début) et la toile des étoiles/lucioles -->
+  <div class="ciel-nuit" aria-hidden="true"></div>
+  <canvas id="ciel" aria-hidden="true"></canvas>
+
   <main class="scene" id="scene">
 
     <!-- L'ENVELOPPE : plusieurs morceaux posés les uns sur les autres -->
@@ -26,17 +30,29 @@
       <!-- 1. L'intérieur de l'enveloppe (la doublure) -->
       <div class="env-fond"></div>
 
+      <!-- La lumière dorée qui sort de l'enveloppe quand on l'ouvre -->
+      <div class="lueur"></div>
+
       <!-- 2. La feuille, pliée en trois, glissée dans l'enveloppe -->
       <div class="feuille">
         <div class="pan pan-milieu"><div class="recto"></div></div>
         <div class="pan pan-bas"><div class="recto"></div><div class="verso"></div></div>
         <div class="pan pan-haut"><div class="recto"></div><div class="verso"></div></div>
 
+        <!-- Le reflet de lumière qui passe sur la feuille dépliée -->
+        <div class="reflet"></div>
+
         <!-- Le texte, qui s'écrit une fois la feuille dépliée -->
         <article class="texte" id="texte" tabindex="-1">
           <p class="manuscrit salutation" id="salutation"></p>
           <div id="paragraphes"></div>
-          <p class="manuscrit signature" id="signature"></p>
+          <div class="fin-lettre">
+            <p class="manuscrit signature" id="signature"></p>
+            <!-- Le petit cœur dessiné à l'encre après la signature -->
+            <svg class="coeur" id="coeur" viewBox="0 0 44 40" aria-hidden="true">
+              <path pathLength="1" d="M21.5 35.5 C 11 27, 3.5 19.5, 6 11.5 C 8.5 3.5, 18.5 3.8, 22 12.5 C 25 4.5, 35.5 2.5, 38.2 10.8 C 41 19.5, 33 26.5, 20.5 37.5"/>
+            </svg>
+          </div>
           <button class="refermer" id="refermer" type="button">Refermer la lettre</button>
         </article>
       </div>
@@ -62,8 +78,12 @@
     <p class="indice" id="indice">Touche le sceau pour ouvrir</p>
   </main>
 
-  <!-- D'abord le texte de la lettre, ensuite l'animation -->
+  <!-- La toile des étincelles, devant tout le reste -->
+  <canvas id="magie" aria-hidden="true"></canvas>
+
+  <!-- D'abord le texte de la lettre, puis les effets, puis l'animation -->
   <script src="lettre.js"></script>
+  <script src="effets.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

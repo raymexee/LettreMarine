@@ -101,9 +101,37 @@ body {
 .scene {
   position: fixed;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
 }
+
+/* Le ciel de nuit : un dégradé prune → rose crépuscule,
+   invisible au début, qui apparaît quand on ouvre l'enveloppe */
+.ciel-nuit {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 105%, rgb(255 170 160 / 0.35), transparent 70%),
+    linear-gradient(to bottom, #1C1430 0%, #2E1C45 40%, #5A3158 78%, #84506A 100%);
+  opacity: 0;
+  transition: opacity 3s ease;
+  pointer-events: none;
+}
+body.la-nuit .ciel-nuit { opacity: 1; }
+
+/* Les deux toiles d'effets (voir effets.js) */
+#ciel,
+#magie {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;   /* on peut cliquer « à travers » */
+}
+#ciel { z-index: 1; }
+#magie { z-index: 3; }
 
 .indice {
   position: absolute;
@@ -149,6 +177,23 @@ body {
   box-shadow:
     0 22px 40px -14px rgb(39 52 105 / 0.55),
     0 3px 8px rgb(39 52 105 / 0.2);
+}
+
+/* La lumière dorée qui s'échappe quand le rabat s'ouvre */
+.lueur {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  width: calc(var(--largeur-env) * 1.25);
+  height: calc(var(--hauteur-env) * 1.5);
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 232 180 / 0.95), rgb(255 196 150 / 0.45) 45%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  scale: 0.5;
+  transition: opacity 1.2s ease, scale 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
 }
 
 /* La poche de devant */
@@ -314,8 +359,39 @@ body {
   top: calc((var(--hauteur-env) - var(--hauteur-pli)) / 2);
   /* au départ, elle est rangée au fond de l'enveloppe */
   transform: translateY(calc(var(--hauteur-env) * 0.46 - var(--hauteur-pli) / 2));
-  transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1), filter 2.5s ease;
   filter: drop-shadow(0 10px 18px rgb(39 52 105 / 0.2));
+}
+/* la nuit, la feuille rayonne doucement */
+body.la-nuit .feuille {
+  filter: drop-shadow(0 0 28px rgb(255 205 165 / 0.35));
+}
+
+/* Le reflet : une bande de lumière qui traverse la feuille une fois */
+.reflet {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: -100%;
+  height: 300%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.reflet::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -70%;
+  width: 50%;
+  background: linear-gradient(100deg,
+    transparent,
+    rgb(255 228 190 / 0.45) 40%,
+    rgb(255 255 255 / 0.85) 50%,
+    rgb(255 228 190 / 0.45) 60%,
+    transparent);
+  transform: skewX(-14deg);
 }
 
 /* Les trois panneaux de la feuille */
@@ -423,11 +499,40 @@ body {
   font-size: 1.45em;
   margin-bottom: 0.9em;
 }
+.fin-lettre {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 1.4em;
+}
 .texte .signature {
   font-size: 1.6em;
-  text-align: right;
-  margin: 1.4em 0 0;
-  padding-right: 0.3em;
+  margin: 0;
+}
+
+/* Le cœur : un trait d'encre grenat qui se dessine, puis se colore */
+.coeur {
+  width: 2em;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.coeur path {
+  fill: transparent;
+  stroke: var(--grenat);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.2s ease-in-out, fill 0.8s 1.1s;
+}
+.coeur.dessine path {
+  stroke-dashoffset: 0;
+  fill: rgb(214 96 124 / 0.28);
+}
+.coeur.dessine {
+  animation: battement 0.9s 1.3s ease-in-out 2;
 }
 
 /* Écriture « à la main » : on dévoile de gauche à droite */
@@ -483,9 +588,10 @@ body {
 .scene.sceau-brise .gauche { animation: tombe-gauche 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
 .scene.sceau-brise .droite { animation: tombe-droite 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
 
-/* Étape 2 — le rabat s'ouvre */
+/* Étape 2 — le rabat s'ouvre, la lumière s'échappe */
 .scene.rabat-ouvert .env-rabat { transform: translateY(0) perspective(1200px) rotateX(180deg); }
 .scene.rabat-ouvert .env-ombre { opacity: 0; }
+.scene.rabat-ouvert .lueur { opacity: 1; scale: 1; }
 
 /* Une fois ouvert, il passe derrière la feuille */
 .scene.rabat-derriere .env-rabat { z-index: 1; }
@@ -497,6 +603,7 @@ body {
 
 /* Étape 4 — l'enveloppe tombe hors de l'écran */
 .scene.enveloppe-partie .feuille { z-index: 10; }
+.scene.enveloppe-partie .lueur { opacity: 0; transition: opacity 0.8s; }
 .scene.enveloppe-partie .env-fond,
 .scene.enveloppe-partie .env-poche,
 .scene.enveloppe-partie .env-ombre { transform: translateY(110vh); }
@@ -513,6 +620,11 @@ body {
 .scene.depli-haut .pan-haut .recto::after { opacity: 0; }
 .scene.depli-bas .pan-bas { transform: perspective(1400px) rotateX(0deg); }
 .scene.depli-bas .pan-bas .recto::after { opacity: 0; }
+
+/* Étape 6 bis — un reflet de lumière traverse la feuille */
+.scene.brille .reflet::before {
+  animation: reflet 1.7s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
 
 /* Étape 7 — on peut lire */
 .scene.lecture .texte {
@@ -533,6 +645,14 @@ body {
   0%   { transform: scale(0.9); opacity: 0; }
   15%  { opacity: 1; }
   100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes reflet {
+  to { left: 130%; }
+}
+@keyframes battement {
+  0%, 100% { scale: 1; }
+  30%      { scale: 1.2; }
+  60%      { scale: 0.95; }
 }
 @keyframes tombe-gauche {
   0%   { transform: none; }

@@ -15,6 +15,9 @@ const zoneSalutation = document.getElementById("salutation");
 const zoneParagraphes = document.getElementById("paragraphes");
 const zoneSignature = document.getElementById("signature");
 const boutonRefermer = document.getElementById("refermer");
+const enveloppe = document.querySelector(".enveloppe");
+const feuille = document.querySelector(".feuille");
+const coeur = document.getElementById("coeur");
 
 // Si quelqu'un a activé « réduire les animations » sur son appareil,
 // on respecte ce choix : tout s'affiche presque d'un coup.
@@ -23,6 +26,12 @@ const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").ma
 // Petite fonction pour « attendre » un certain temps (en millisecondes)
 function attendre(ms) {
   return new Promise((suite) => setTimeout(suite, mouvementReduit ? 0 : ms));
+}
+
+// Le centre d'un élément à l'écran (pour savoir où lancer les étincelles)
+function centreDe(element) {
+  const r = element.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
 
@@ -83,17 +92,23 @@ function decouperEnMots(p, contenu) {
 
 // ---------- 3. L'ouverture, étape par étape ----------
 // Chaque étape ajoute une classe à .scene ; style.css (section 7)
-// dit à quoi ressemble chaque étape.
+// dit à quoi ressemble chaque étape. Les effets magiques viennent
+// de effets.js (eclatMagique, fontaine, aura, passerALaNuit…).
 
 sceau.addEventListener("click", ouvrirLaLettre);
 
 async function ouvrirLaLettre() {
   sceau.disabled = true;
 
-  scene.classList.add("sceau-brise");       // 1. le sceau se brise
+  const centreSceau = centreDe(sceau);
+  scene.classList.add("sceau-brise");       // 1. le sceau se brise…
+  eclatMagique(centreSceau.x, centreSceau.y); //  …dans une gerbe d'étincelles
   await attendre(700);
 
-  scene.classList.add("rabat-ouvert");      // 2. le rabat s'ouvre
+  scene.classList.add("rabat-ouvert");      // 2. le rabat s'ouvre,
+  passerALaNuit();                          //    la nuit tombe,
+  const env = enveloppe.getBoundingClientRect();
+  fontaine(env.left + env.width * 0.2, env.right - env.width * 0.2, env.top, 2.4); // la magie s'échappe
   await attendre(900);
 
   scene.classList.add("rabat-derriere");
@@ -112,6 +127,10 @@ async function ouvrirLaLettre() {
   scene.classList.add("depli-bas");         //    …puis le bas
   await attendre(1100);
 
+  scene.classList.add("brille");            // un reflet traverse la feuille
+  const pli = feuille.getBoundingClientRect(); // (= le panneau du milieu)
+  aura(pli.left, pli.top - pli.height, pli.width, pli.height * 3);
+
   scene.classList.add("lecture");           // 7. on peut lire
   texte.focus({ preventScroll: true });     // (pour défiler au clavier)
   commencerEcriture();
@@ -128,6 +147,7 @@ function ecrire(element) {
   // Animations réduites : tout s'affiche directement
   if (mouvementReduit) {
     element.classList.add("ecrit");
+    if (element === zoneSignature) coeur.classList.add("dessine");
     return;
   }
 
@@ -145,7 +165,20 @@ function ecrire(element) {
   // Le suivant commence un peu avant la fin de celui-ci
   prochainDepart = depart + Math.min(duree * 0.75, 2200);
 
-  setTimeout(() => element.classList.add("ecrit"), depart - maintenant);
+  setTimeout(() => {
+    element.classList.add("ecrit");
+    // après la signature, on dessine le petit cœur
+    if (element === zoneSignature) setTimeout(dessinerCoeur, 1300);
+  }, depart - maintenant);
+}
+
+function dessinerCoeur() {
+  coeur.classList.add("dessine");
+  // quand le cœur est fini, une petite gerbe d'étincelles
+  setTimeout(() => {
+    const c = centreDe(coeur);
+    petiteGerbe(c.x, c.y, 16);
+  }, 1300);
 }
 
 function commencerEcriture() {
