@@ -1,19 +1,18 @@
 /* ==============================================================
-   effets.js — la magie : étincelles, ciel étoilé, comète, constellation
+   effets.js — la magie : étincelles, ciel étoilé, comète
    --------------------------------------------------------------
    Deux « toiles » (des <canvas>) recouvrent tout l'écran :
      • #ciel  — DERRIÈRE la lettre : étoiles, lucioles, bokeh, comète,
-                étoiles filantes, constellation en forme de cœur
+                étoiles filantes
      • #magie — DEVANT la lettre  : les gerbes d'étincelles
    Les deux sont effacées puis redessinées ≈ 60 fois par seconde
-   (voir la boucle tout en bas, section 9).
+   (voir la boucle tout en bas, section 8).
 
    Les fonctions que script.js utilise :
      eclatMagique(x, y)              grande gerbe + flash
      scintillerAutour(element)       petites étincelles autour du sceau
      fontaine(x1, x2, y, duree)      étincelles qui montent de l'enveloppe
      comete()                        la grande étoile filante dorée
-     constellationCoeur(x, y, larg)  un cœur dessiné en étoiles
      aura(x, y, largeur, hauteur)    étincelles autour de la feuille
      petiteGerbe(x, y, nombre)       petite gerbe (toucher, cœur)
      pluieDEtoiles(duree)            pluie d'étoiles filantes (le final)
@@ -222,140 +221,7 @@ function lancerFilante(grande) {
 }
 
 
-// ---------- 5. La constellation en forme de cœur ----------
-
-let constellation = null;
-
-// Un point de la courbe « cœur » (formule classique), t entre 0 et 2π
-function pointCoeur(t) {
-  return {
-    x: 16 * Math.pow(Math.sin(t), 3),
-    y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)),
-  };
-}
-
-// Dessine un cœur en étoiles autour de (x, y), puis les étoiles
-// plongent vers le centre. Renvoie une « promesse » : script.js
-// peut attendre (await) que ce soit fini.
-function constellationCoeur(x, y, largeurCoeur) {
-  return new Promise((quandCestFini) => {
-    if (effetsCalmes) {
-      quandCestFini();
-      return;
-    }
-    // Le cœur se dessine des deux côtés à la fois, de la pointe vers le haut
-    const ETAGES = 9;
-    const etages = [];
-    for (let k = 0; k <= ETAGES; k++) {
-      const cotes = [Math.PI - (k * Math.PI) / ETAGES, Math.PI + (k * Math.PI) / ETAGES];
-      const points = cotes.map((t) => {
-        const p = pointCoeur(t);
-        // un petit décalage au hasard : les vraies constellations ne sont pas parfaites
-        if (k > 0 && k < ETAGES) {
-          p.x += auHasard(-0.45, 0.45);
-          p.y += auHasard(-0.45, 0.45);
-        }
-        p.taille = auHasard(0.8, 1.3);
-        return p;
-      });
-      etages.push(points);
-    }
-    constellation = {
-      x: x,
-      y: y,
-      echelle: largeurCoeur / 32, // la formule fait 32 unités de large
-      etages: etages,
-      age: 0,
-      termine: false,
-      quandCestFini: quandCestFini,
-    };
-  });
-}
-
-// Le déroulé de la constellation (en secondes)
-const PAS_ETOILE = 0.14;   // une nouvelle paire d'étoiles toutes les 0,14 s
-const DEBUT_ECLAT = 1.45;  // le cœur complet s'illumine…
-const DEBUT_PLONGEE = 2.3; // …puis les étoiles plongent vers la lettre
-const FIN_PLONGEE = 2.95;
-
-function dessinerConstellation(dt) {
-  const c = constellation;
-  c.age += dt;
-  const a = c.age;
-
-  // position à l'écran d'un point du cœur (la lettre est un peu au-dessus du milieu du cœur)
-  const versEcran = (p) => ({ x: c.x + p.x * c.echelle, y: c.y + (p.y - 1) * c.echelle });
-
-  // l'illumination : une seule montée douce de lumière, puis retour
-  const illumination = 1 + 0.9 * Math.sin(Math.PI * entre0et1((a - DEBUT_ECLAT) / 0.85));
-
-  // la plongée : 0 → 1, lente au début puis de plus en plus rapide
-  const q = entre0et1((a - DEBUT_PLONGEE) / (FIN_PLONGEE - DEBUT_PLONGEE));
-  const plongee = q * q * q;
-  const opaciteTraits = 1 - entre0et1((a - DEBUT_PLONGEE) / 0.3);
-
-  // Position actuelle de chaque étoile (elle glisse vers le centre pendant la plongée)
-  const positions = c.etages.map((points) =>
-    points.map((p) => {
-      const e = versEcran(p);
-      return { x: e.x + (c.x - e.x) * plongee, y: e.y + (c.y - e.y) * plongee, taille: p.taille };
-    })
-  );
-
-  // 1) Les traits entre les étoiles
-  if (opaciteTraits > 0) {
-    ciel.lineCap = "round";
-    for (let k = 1; k < positions.length; k++) {
-      const avancee = entre0et1((a - (k - 1) * PAS_ETOILE) / PAS_ETOILE);
-      if (avancee <= 0) continue;
-      for (let cote = 0; cote < 2; cote++) {
-        const de = positions[k - 1][cote];
-        const vers = positions[k][cote];
-        const finX = de.x + (vers.x - de.x) * avancee;
-        const finY = de.y + (vers.y - de.y) * avancee;
-        // un trait large et pâle (la lueur), puis un trait fin et vif
-        ciel.strokeStyle = `rgba(255, 205, 140, ${0.16 * opaciteTraits * illumination})`;
-        ciel.lineWidth = 6;
-        ciel.beginPath();
-        ciel.moveTo(de.x, de.y);
-        ciel.lineTo(finX, finY);
-        ciel.stroke();
-        ciel.strokeStyle = `rgba(255, 236, 200, ${0.75 * opaciteTraits})`;
-        ciel.lineWidth = 1.2;
-        ciel.beginPath();
-        ciel.moveTo(de.x, de.y);
-        ciel.lineTo(finX, finY);
-        ciel.stroke();
-      }
-    }
-  }
-
-  // 2) Les étoiles
-  positions.forEach((points, k) => {
-    const apparition = a - k * PAS_ETOILE;
-    if (apparition < 0) return;
-    const eclosion = 1 + 1.6 * Math.exp(-apparition * 9); // grosse en apparaissant, puis normale
-    const reduction = 1 - plongee * 0.6;
-    points.forEach((p) => {
-      const t = p.taille * eclosion * reduction;
-      dessinerHalo(ciel, HALOS.or, p.x, p.y, 34 * t * illumination, 0.85);
-      dessinerHalo(ciel, HALOS.blanc, p.x, p.y, 12 * t, 1);
-      ciel.fillStyle = "#FFFFFF";
-      dessinerEtoile(ciel, p.x, p.y, 6.5 * t, apparition * 0.8);
-    });
-  });
-
-  // 3) Fin : les étoiles ont rejoint la lettre → grand éclat
-  if (a >= FIN_PLONGEE && !c.termine) {
-    c.termine = true;
-    eclatMagique(c.x, c.y);
-    c.quandCestFini();
-    constellation = null;
-  }
-}
-
-
-// ---------- 6. Dessiner le ciel (toile de derrière) ----------
+// ---------- 5. Dessiner le ciel (toile de derrière) ----------
 
 function dessinerCiel(temps, dt) {
   ciel.clearRect(0, 0, largeur, hauteur);
@@ -491,13 +357,10 @@ function dessinerCiel(temps, dt) {
     const scintille = 0.6 + 0.4 * Math.sin(d.age * 9 + d.phase);
     dessinerHalo(ciel, HALOS.or, d.x, d.y, d.taille * scintille, (1 - vie) * Math.min(1, d.age * 5));
   });
-
-  // Le cœur en étoiles
-  if (constellation) dessinerConstellation(dt);
 }
 
 
-// ---------- 7. Les étincelles (toile de devant) ----------
+// ---------- 6. Les étincelles (toile de devant) ----------
 
 let particules = [];  // les étincelles ✦ et les points lumineux
 let anneaux = [];     // les ondes de choc et les flashs
@@ -660,7 +523,7 @@ function dessinerMagie(dt) {
 }
 
 
-// ---------- 8. Toucher l'écran = une petite gerbe ----------
+// ---------- 7. Toucher l'écran = une petite gerbe ----------
 
 document.addEventListener("click", (evenement) => {
   if (evenement.target.closest("button")) return; // pas sur les boutons
@@ -668,7 +531,7 @@ document.addEventListener("click", (evenement) => {
 });
 
 
-// ---------- 9. Démarrage et boucle d'animation ----------
+// ---------- 8. Démarrage et boucle d'animation ----------
 
 ajusterTaille();
 creerEtoiles();

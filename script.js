@@ -93,7 +93,7 @@ function decouperEnMots(p, contenu) {
 // ---------- 3. L'ouverture, étape par étape ----------
 // Chaque étape ajoute une classe à .scene ; style.css (section 7)
 // dit à quoi ressemble chaque étape. Les effets magiques viennent
-// de effets.js (eclatMagique, fontaine, comete, constellationCoeur…).
+// de effets.js (eclatMagique, fontaine, comete, aura…).
 
 // Avant l'ouverture, de petites étincelles brillent autour du sceau
 const arreterScintillement = scintillerAutour(sceau);
@@ -124,17 +124,7 @@ async function ouvrirLaLettre() {
   await attendre(550);
 
   scene.classList.add("lettre-centree");    // 5. la feuille se centre
-  scene.classList.add("lettre-petite");     //    et rapetisse…
-  await attendre(1000);
-
-  // …pendant que les étoiles dessinent un cœur autour d'elle,
-  // puis plongent dedans (on attend que ce soit fini)
-  const centre = centreDe(feuille);
-  const largeurCoeur = Math.min(window.innerWidth * 0.9, window.innerHeight * 0.9, 640);
-  await constellationCoeur(centre.x, centre.y, largeurCoeur);
-
-  scene.classList.remove("lettre-petite");  // la feuille reprend sa taille
-  await attendre(800);
+  await attendre(900);
 
   scene.classList.add("depli-haut");        // 6. on déplie le haut…
   await attendre(650);

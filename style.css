@@ -683,9 +683,6 @@ body.la-nuit .feuille {
 /* Étape 5 — la feuille vient au centre */
 .scene.lettre-centree .feuille { transform: translateY(0) scale(1); }
 
-/* Étape 5 bis — la feuille rapetisse au milieu du cœur en étoiles */
-.scene.lettre-petite .feuille { transform: translateY(0) scale(0.62); }
-
 /* Étape 6 — on déplie : d'abord le haut, puis le bas */
 .scene.depli-haut .pan-haut { transform: perspective(1400px) rotateX(0deg); }
 .scene.depli-haut .pan-haut .recto::after { opacity: 0; }
