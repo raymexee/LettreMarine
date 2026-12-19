@@ -93,12 +93,16 @@ function decouperEnMots(p, contenu) {
 // ---------- 3. L'ouverture, étape par étape ----------
 // Chaque étape ajoute une classe à .scene ; style.css (section 7)
 // dit à quoi ressemble chaque étape. Les effets magiques viennent
-// de effets.js (eclatMagique, fontaine, aura, passerALaNuit…).
+// de effets.js (eclatMagique, fontaine, comete, constellationCoeur…).
+
+// Avant l'ouverture, de petites étincelles brillent autour du sceau
+const arreterScintillement = scintillerAutour(sceau);
 
 sceau.addEventListener("click", ouvrirLaLettre);
 
 async function ouvrirLaLettre() {
   sceau.disabled = true;
+  arreterScintillement();
 
   const centreSceau = centreDe(sceau);
   scene.classList.add("sceau-brise");       // 1. le sceau se brise…
@@ -115,11 +119,22 @@ async function ouvrirLaLettre() {
   scene.classList.add("lettre-sortie");     // 3. la feuille sort
   await attendre(1100);
 
-  scene.classList.add("enveloppe-partie");  // 4. l'enveloppe s'en va
+  scene.classList.add("enveloppe-partie");  // 4. l'enveloppe s'en va,
+  comete();                                 //    une comète traverse le ciel
   await attendre(550);
 
   scene.classList.add("lettre-centree");    // 5. la feuille se centre
-  await attendre(900);
+  scene.classList.add("lettre-petite");     //    et rapetisse…
+  await attendre(1000);
+
+  // …pendant que les étoiles dessinent un cœur autour d'elle,
+  // puis plongent dedans (on attend que ce soit fini)
+  const centre = centreDe(feuille);
+  const largeurCoeur = Math.min(window.innerWidth * 0.9, window.innerHeight * 0.9, 640);
+  await constellationCoeur(centre.x, centre.y, largeurCoeur);
+
+  scene.classList.remove("lettre-petite");  // la feuille reprend sa taille
+  await attendre(800);
 
   scene.classList.add("depli-haut");        // 6. on déplie le haut…
   await attendre(650);
@@ -174,10 +189,12 @@ function ecrire(element) {
 
 function dessinerCoeur() {
   coeur.classList.add("dessine");
-  // quand le cœur est fini, une petite gerbe d'étincelles
+  // quand le cœur est fini : une petite gerbe d'étincelles,
+  // puis, pour finir, une pluie d'étoiles filantes
   setTimeout(() => {
     const c = centreDe(coeur);
     petiteGerbe(c.x, c.y, 16);
+    pluieDEtoiles(7);
   }, 1300);
 }
 

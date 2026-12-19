@@ -121,6 +121,45 @@ body {
 }
 body.la-nuit .ciel-nuit { opacity: 1; }
 
+/* Une aurore très douce qui ondule dans le ciel */
+.ciel-nuit::before,
+.ciel-nuit::after {
+  content: "";
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: -10%;
+  height: 65%;
+}
+.ciel-nuit::before {
+  background:
+    radial-gradient(ellipse 35% 28% at 30% 45%, rgb(255 120 190 / 0.22), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 68% 35%, rgb(150 120 255 / 0.24), transparent 70%);
+  animation: aurore 16s ease-in-out infinite alternate;
+}
+.ciel-nuit::after {
+  background: radial-gradient(ellipse 40% 18% at 52% 55%, rgb(120 210 220 / 0.1), transparent 70%);
+  animation: aurore 22s ease-in-out infinite alternate-reverse;
+}
+
+/* Les rayons de lumière qui tournent lentement derrière la lettre */
+.rayons {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg,
+    rgb(255 224 175 / 0.2) 0deg, transparent 5deg, transparent 13deg, rgb(255 224 175 / 0.2) 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.45) 14%, transparent 38%);
+  mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.45) 14%, transparent 38%);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  animation: tourne 80s linear infinite;
+  pointer-events: none;
+}
+
 /* Les deux toiles d'effets (voir effets.js) */
 #ciel,
 #magie {
@@ -154,7 +193,9 @@ body.la-nuit .ciel-nuit { opacity: 1; }
   position: relative;
   width: var(--largeur-env);
   height: var(--hauteur-env);
-  animation: arrivee 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation:
+    arrivee 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    flotte 4.5s 1.2s ease-in-out infinite alternate;   /* elle lévite doucement */
 }
 
 /* Tous les morceaux de l'enveloppe ont la même taille et se superposent */
@@ -358,7 +399,7 @@ body.la-nuit .ciel-nuit { opacity: 1; }
   left: calc((var(--largeur-env) - var(--largeur-feuille)) / 2);
   top: calc((var(--hauteur-env) - var(--hauteur-pli)) / 2);
   /* au départ, elle est rangée au fond de l'enveloppe */
-  transform: translateY(calc(var(--hauteur-env) * 0.46 - var(--hauteur-pli) / 2));
+  transform: translateY(calc(var(--hauteur-env) * 0.46 - var(--hauteur-pli) / 2)) scale(1);
   transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1), filter 2.5s ease;
   filter: drop-shadow(0 10px 18px rgb(39 52 105 / 0.2));
 }
@@ -531,28 +572,53 @@ body.la-nuit .feuille {
   stroke-dashoffset: 0;
   fill: rgb(214 96 124 / 0.28);
 }
-.coeur.dessine {
-  animation: battement 0.9s 1.3s ease-in-out 2;
+.coeur {
+  transition: filter 1s 1.2s;
 }
+.coeur.dessine {
+  filter: drop-shadow(0 0 4px rgb(255 150 175 / 0.7));
+}
+
+/* L'ENCRE MAGIQUE : chaque mot s'écrit d'abord en or lumineux,
+   puis refroidit en encre bleu nuit. */
 
 /* Écriture « à la main » : on dévoile de gauche à droite */
 .manuscrit {
+  color: #C4841C;
+  text-shadow: 0 0 6px rgb(255 196 100 / 0.9), 0 0 16px rgb(255 170 90 / 0.6);
   clip-path: inset(-20% 100% -20% 0);
-  transition: clip-path 1.6s cubic-bezier(0.5, 0.1, 0.3, 1);
+  transition:
+    clip-path 1.6s cubic-bezier(0.5, 0.1, 0.3, 1),
+    color 2s ease 1.3s,
+    text-shadow 2s ease 1.3s;
 }
-.manuscrit.ecrit { clip-path: inset(-20% -5% -20% 0); }
+.manuscrit.ecrit {
+  color: var(--encre);
+  text-shadow: 0 0 6px rgb(255 196 100 / 0), 0 0 16px rgb(255 170 90 / 0);
+  clip-path: inset(-20% -5% -20% 0);
+}
 
 /* Écriture des paragraphes : chaque mot apparaît après le précédent.
    --i = numéro du mot, --pas = temps entre deux mots (réglé en JS) */
 .mot {
   opacity: 0;
   filter: blur(4px);
-  transition: opacity 0.7s ease, filter 0.7s ease;
-  transition-delay: calc(var(--i) * var(--pas, 40ms));
+  color: #C4841C;
+  text-shadow: 0 0 6px rgb(255 196 100 / 0.9), 0 0 16px rgb(255 170 90 / 0.6);
+  transition-property: opacity, filter, color, text-shadow;
+  transition-duration: 0.7s, 0.7s, 1.8s, 1.8s;
+  transition-timing-function: ease;
+  transition-delay:
+    calc(var(--i) * var(--pas, 40ms)),
+    calc(var(--i) * var(--pas, 40ms)),
+    calc(var(--i) * var(--pas, 40ms) + 0.6s),
+    calc(var(--i) * var(--pas, 40ms) + 0.6s);
 }
 .ecrit .mot {
   opacity: 1;
   filter: blur(0);
+  color: var(--encre);
+  text-shadow: 0 0 6px rgb(255 196 100 / 0), 0 0 16px rgb(255 170 90 / 0);
 }
 
 /* Bouton tout en bas */
@@ -585,6 +651,7 @@ body.la-nuit .feuille {
 .scene.sceau-brise .indice { opacity: 0; }
 .scene.sceau-brise .sceau { pointer-events: none; }
 .scene.sceau-brise .sceau::after { display: none; }
+.scene.sceau-brise .enveloppe { animation-play-state: running, paused; }
 .scene.sceau-brise .gauche { animation: tombe-gauche 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
 .scene.sceau-brise .droite { animation: tombe-droite 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
 
@@ -592,13 +659,14 @@ body.la-nuit .feuille {
 .scene.rabat-ouvert .env-rabat { transform: translateY(0) perspective(1200px) rotateX(180deg); }
 .scene.rabat-ouvert .env-ombre { opacity: 0; }
 .scene.rabat-ouvert .lueur { opacity: 1; scale: 1; }
+.scene.rabat-ouvert .rayons { opacity: 0.9; }
 
 /* Une fois ouvert, il passe derrière la feuille */
 .scene.rabat-derriere .env-rabat { z-index: 1; }
 
 /* Étape 3 — la feuille sort de l'enveloppe */
 .scene.lettre-sortie .feuille {
-  transform: translateY(calc(var(--hauteur-env) * -0.06 - var(--hauteur-pli) / 2));
+  transform: translateY(calc(var(--hauteur-env) * -0.06 - var(--hauteur-pli) / 2)) scale(1);
 }
 
 /* Étape 4 — l'enveloppe tombe hors de l'écran */
@@ -613,7 +681,10 @@ body.la-nuit .feuille {
 }
 
 /* Étape 5 — la feuille vient au centre */
-.scene.lettre-centree .feuille { transform: translateY(0); }
+.scene.lettre-centree .feuille { transform: translateY(0) scale(1); }
+
+/* Étape 5 bis — la feuille rapetisse au milieu du cœur en étoiles */
+.scene.lettre-petite .feuille { transform: translateY(0) scale(0.62); }
 
 /* Étape 6 — on déplie : d'abord le haut, puis le bas */
 .scene.depli-haut .pan-haut { transform: perspective(1400px) rotateX(0deg); }
@@ -626,10 +697,14 @@ body.la-nuit .feuille {
   animation: reflet 1.7s cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
-/* Étape 7 — on peut lire */
+/* Étape 7 — on peut lire (les rayons restent, plus discrets) */
 .scene.lecture .texte {
   opacity: 1;
   visibility: visible;
+}
+.scene.lecture .rayons {
+  opacity: 0.35;
+  transition: opacity 4s ease;
 }
 
 
@@ -649,10 +724,16 @@ body.la-nuit .feuille {
 @keyframes reflet {
   to { left: 130%; }
 }
-@keyframes battement {
-  0%, 100% { scale: 1; }
-  30%      { scale: 1.2; }
-  60%      { scale: 0.95; }
+@keyframes flotte {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-9px); }
+}
+@keyframes tourne {
+  to { rotate: 360deg; }
+}
+@keyframes aurore {
+  from { transform: translateX(-7%) scaleY(0.9); }
+  to   { transform: translateX(7%) scaleY(1.15); }
 }
 @keyframes tombe-gauche {
   0%   { transform: none; }
