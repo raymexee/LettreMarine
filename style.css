@@ -1,0 +1,561 @@
+/* ==============================================================
+   style.css — l'apparence de la page
+   Les couleurs sont regroupées tout en haut (section 1) :
+   c'est là qu'il faut changer si tu veux une autre ambiance.
+   ============================================================== */
+
+
+/* ---------- 0. Polices (fichiers dans le dossier fonts/) ---------- */
+
+@font-face {
+  font-family: "Spectral";
+  src: url("fonts/spectral-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Spectral";
+  src: url("fonts/spectral-400-italique.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Spectral";
+  src: url("fonts/spectral-500-italique.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("fonts/homemade-apple.woff2") format("woff2");
+  font-display: block;
+}
+
+
+/* ---------- 1. Couleurs et tailles ---------- */
+
+:root {
+  --rose-poudre: #EAD3CF;   /* le fond de la page           */
+  --indigo: #273469;        /* l'enveloppe                   */
+  --indigo-clair: #2F3D78;  /* le rabat du bas, un peu plus clair */
+  --grenat: #8E1F33;        /* le sceau et la doublure        */
+  --papier: #FCFAF6;        /* la feuille                    */
+  --encre: #29306A;         /* le texte (encre bleu nuit)     */
+
+  /* Tailles : tout est calculé à partir de la largeur de la feuille,
+     pour que ça s'adapte tout seul au téléphone comme à l'ordinateur */
+  --largeur-feuille: min(86vw, 34rem, 100vh);
+  --hauteur-feuille: min(calc(var(--largeur-feuille) * 1.42), 88vh);
+  --hauteur-pli: calc(var(--hauteur-feuille) / 3);
+  --largeur-env: calc(var(--largeur-feuille) / 0.92);
+  --hauteur-env: calc(var(--largeur-env) / 1.6);
+
+  /* Grain de papier (petit bruit très léger, dessiné en SVG) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .19 0 0 0 0 .41 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-papier: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .19 0 0 0 0 .41 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Sur téléphone, « dvh » tient compte de la barre d'adresse */
+@supports (height: 100dvh) {
+  :root {
+    --largeur-feuille: min(86vw, 34rem, 100dvh);
+    --hauteur-feuille: min(calc(var(--largeur-feuille) * 1.42), 88dvh);
+  }
+}
+
+
+/* Sur un téléphone en portrait, la feuille peut être plus haute */
+@media (max-width: 600px) and (orientation: portrait) {
+  :root {
+    --hauteur-feuille: min(calc(var(--largeur-feuille) * 1.62), 88vh);
+  }
+  @supports (height: 100dvh) {
+    :root {
+      --hauteur-feuille: min(calc(var(--largeur-feuille) * 1.62), 88dvh);
+    }
+  }
+}
+
+
+/* ---------- 2. La page ---------- */
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;            /* la page ne défile pas : seule la lettre défile */
+}
+
+body {
+  background: var(--grain), var(--rose-poudre);
+  color: var(--encre);
+  font-family: "Spectral", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.indice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--hauteur-env) / 2 + 2rem);
+  margin: 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgb(41 48 106 / 0.72);
+  animation: apparition 1s 1.3s both;
+  transition: opacity 0.4s;
+}
+
+
+/* ---------- 3. L'enveloppe ---------- */
+
+.enveloppe {
+  position: relative;
+  width: var(--largeur-env);
+  height: var(--hauteur-env);
+  animation: arrivee 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Tous les morceaux de l'enveloppe ont la même taille et se superposent */
+.env-fond,
+.env-poche,
+.env-ombre,
+.env-rabat {
+  position: absolute;
+  inset: 0;
+  transition: transform 1s cubic-bezier(0.55, 0, 0.8, 0.2);
+}
+
+/* L'intérieur : doublure grenat à petits points */
+.env-fond {
+  z-index: 1;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle, rgb(234 211 207 / 0.3) 1.1px, transparent 1.6px) 0 0 / 11px 11px,
+    var(--grenat);
+  box-shadow:
+    0 22px 40px -14px rgb(39 52 105 / 0.55),
+    0 3px 8px rgb(39 52 105 / 0.2);
+}
+
+/* La poche de devant */
+.env-poche { z-index: 3; }
+
+.poche-cotes,
+.poche-bas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Les deux côtés : un rectangle avec un « V » découpé en haut */
+.poche-cotes {
+  background: var(--grain-clair), var(--indigo);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Le rabat du bas : un triangle, un peu plus clair, avec une ombre douce */
+.poche-bas-ombre {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 -1px 2px rgb(10 14 40 / 0.35));
+}
+.poche-bas {
+  background: var(--grain-clair), var(--indigo-clair);
+  clip-path: polygon(0 100%, 0 96%, 50% 50%, 100% 96%, 100% 100%);
+}
+
+/* Le prénom écrit à la main sur l'enveloppe */
+.env-nom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13%;
+  text-align: center;
+  font-family: "Homemade Apple", cursive;
+  font-size: calc(var(--largeur-env) * 0.055);
+  color: rgb(234 211 207 / 0.85);
+  transform: rotate(-3deg);
+}
+
+/* Ombre portée par le rabat du haut sur la poche */
+.env-ombre {
+  z-index: 4;
+  filter: blur(3px);
+  transition: transform 1s cubic-bezier(0.55, 0, 0.8, 0.2), opacity 0.3s;
+}
+.env-ombre div {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 14 40 / 0.45);
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  transform: translateY(4px);
+}
+
+/* Le rabat du haut : il a deux faces (dehors indigo, dedans grenat)
+   et il pivote autour de son bord supérieur */
+.env-rabat {
+  z-index: 5;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: translateY(0) perspective(1200px) rotateX(0deg);
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.25, 1);
+}
+.env-rabat .recto,
+.env-rabat .verso {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.env-rabat .recto {
+  background: var(--grain-clair), var(--indigo);
+  clip-path: polygon(0 0, 100% 0, 50% 56%);
+}
+.env-rabat .verso {
+  background:
+    radial-gradient(circle, rgb(234 211 207 / 0.3) 1.1px, transparent 1.6px) 0 0 / 11px 11px,
+    #7C1A2C;
+  clip-path: polygon(0 100%, 100% 100%, 50% 44%);
+  transform: rotateX(180deg);
+}
+
+
+/* ---------- 4. Le sceau de cire ---------- */
+
+.sceau {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 56%;
+  width: clamp(52px, calc(var(--largeur-env) * 0.15), 84px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 3px rgb(40 8 16 / 0.45));
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.25s;
+}
+.sceau:hover { scale: 1.05; }
+.sceau:active { scale: 0.96; }
+.sceau:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 6px;
+}
+
+/* Une onde légère pour montrer qu'on peut appuyer dessus */
+.sceau::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(234 211 207 / 0.7);
+  animation: onde 2.8s 2s ease-out infinite both;
+  pointer-events: none;
+}
+
+/* Le sceau est fait de deux moitiés identiques, découpées en zigzag,
+   pour pouvoir se briser en deux */
+.sceau-moitie {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 46% 52% 48% / 48% 52% 47% 53%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.32), transparent 38%),
+    radial-gradient(circle, #A12A40 0 50%, #741627 52% 57%, #9A253A 60% 100%);
+  box-shadow:
+    inset 0 -3px 6px rgb(0 0 0 / 0.35),
+    inset 0 2px 3px rgb(255 255 255 / 0.22);
+}
+.sceau-moitie.gauche {
+  clip-path: polygon(0 0, 52% 0, 46% 28%, 56% 50%, 45% 73%, 51% 100%, 0 100%);
+}
+.sceau-moitie.droite {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 51% 100%, 45% 73%, 56% 50%, 46% 28%);
+}
+.sceau-lettre {
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(clamp(52px, calc(var(--largeur-env) * 0.15), 84px) * 0.42);
+  line-height: 1;
+  color: #6A1424;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.25),
+    0 -1px 0 rgb(0 0 0 / 0.3);
+}
+
+
+/* ---------- 5. La feuille pliée en trois ---------- */
+
+.feuille {
+  position: absolute;
+  z-index: 2;
+  width: var(--largeur-feuille);
+  height: var(--hauteur-pli);                       /* pliée : un tiers de la hauteur */
+  left: calc((var(--largeur-env) - var(--largeur-feuille)) / 2);
+  top: calc((var(--hauteur-env) - var(--hauteur-pli)) / 2);
+  /* au départ, elle est rangée au fond de l'enveloppe */
+  transform: translateY(calc(var(--hauteur-env) * 0.46 - var(--hauteur-pli) / 2));
+  transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+  filter: drop-shadow(0 10px 18px rgb(39 52 105 / 0.2));
+}
+
+/* Les trois panneaux de la feuille */
+.pan {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+.pan-milieu { top: 0; z-index: 1; }
+
+.pan-bas {
+  top: 100%;
+  z-index: 2;
+  transform-origin: top center;
+  transform: perspective(1400px) rotateX(180deg);   /* replié vers le haut */
+}
+.pan-haut {
+  bottom: 100%;
+  z-index: 3;
+  transform-origin: bottom center;
+  transform: perspective(1400px) rotateX(-180deg);  /* replié vers le bas */
+}
+
+.pan .recto,
+.pan .verso {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pan .recto { background: var(--grain-papier), var(--papier); }
+.pan .verso {
+  background: var(--grain-papier), #F4F0EA;
+  transform: rotateX(180deg);
+}
+
+/* Les marques de pliure : une fine ligne d'ombre et un liseré de lumière */
+.pan-haut .recto {
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 10px), rgb(41 48 106 / 0.04) calc(100% - 1px), rgb(41 48 106 / 0.1)),
+    var(--grain-papier), var(--papier);
+}
+.pan-milieu .recto {
+  background:
+    linear-gradient(to bottom,
+      #fff 0 1px, rgb(41 48 106 / 0.025) 2px, transparent 12px,
+      transparent calc(100% - 10px), rgb(41 48 106 / 0.04) calc(100% - 1px), rgb(41 48 106 / 0.1)),
+    var(--grain-papier), var(--papier);
+}
+.pan-bas .recto {
+  background:
+    linear-gradient(to bottom, #fff 0 1px, rgb(41 48 106 / 0.025) 2px, transparent 12px),
+    var(--grain-papier), var(--papier);
+}
+
+/* Pendant le dépliage, le panneau est dans l'ombre puis s'éclaire */
+.pan-haut .recto::after,
+.pan-bas .recto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(41 48 106 / 0.16);
+  transition: opacity 1.1s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+
+/* ---------- 6. Le texte de la lettre ---------- */
+
+.texte {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: -100%;                  /* il couvre les trois panneaux */
+  height: 300%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.6rem, 8%, 3.4rem) clamp(1.3rem, 8.5%, 3.4rem);
+  /* grande marge en bas : la fin de la lettre peut toujours remonter
+     assez haut pour être « vue » et s'écrire (voir script.js, section 4) */
+  padding-bottom: calc(var(--hauteur-feuille) * 0.2);
+  font-size: clamp(1rem, calc(var(--largeur-feuille) * 0.034), 1.15rem);
+  line-height: 1.75;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(41 48 106 / 0.25) transparent;
+  outline: none;
+  /* le texte s'estompe doucement en haut et en bas de la feuille */
+  -webkit-mask-image: linear-gradient(transparent, #000 1.4rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(transparent, #000 1.4rem, #000 calc(100% - 2rem), transparent);
+}
+
+.texte p { margin: 0 0 1.1em; }
+
+.manuscrit {
+  font-family: "Homemade Apple", cursive;
+  line-height: 1.6;
+}
+.texte .salutation {
+  font-size: 1.45em;
+  margin-bottom: 0.9em;
+}
+.texte .signature {
+  font-size: 1.6em;
+  text-align: right;
+  margin: 1.4em 0 0;
+  padding-right: 0.3em;
+}
+
+/* Écriture « à la main » : on dévoile de gauche à droite */
+.manuscrit {
+  clip-path: inset(-20% 100% -20% 0);
+  transition: clip-path 1.6s cubic-bezier(0.5, 0.1, 0.3, 1);
+}
+.manuscrit.ecrit { clip-path: inset(-20% -5% -20% 0); }
+
+/* Écriture des paragraphes : chaque mot apparaît après le précédent.
+   --i = numéro du mot, --pas = temps entre deux mots (réglé en JS) */
+.mot {
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 0.7s ease, filter 0.7s ease;
+  transition-delay: calc(var(--i) * var(--pas, 40ms));
+}
+.ecrit .mot {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Bouton tout en bas */
+.refermer {
+  display: block;
+  margin: 3.5em auto 0.5em;
+  padding: 0.4em 0.8em;
+  border: 0;
+  background: none;
+  font: italic 0.92em "Spectral", Georgia, serif;
+  color: rgb(41 48 106 / 0.6);
+  text-decoration: underline;
+  text-decoration-color: rgb(41 48 106 / 0.25);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.8s, color 0.2s;
+}
+.refermer.ecrit { opacity: 1; }
+.refermer:hover { color: var(--encre); }
+.refermer:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+
+
+/* ==============================================================
+   7. LES ÉTAPES DE L'ANIMATION
+   script.js ajoute ces classes à .scene, une par une
+   ============================================================== */
+
+/* Étape 1 — le sceau se brise et tombe */
+.scene.sceau-brise .indice { opacity: 0; }
+.scene.sceau-brise .sceau { pointer-events: none; }
+.scene.sceau-brise .sceau::after { display: none; }
+.scene.sceau-brise .gauche { animation: tombe-gauche 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
+.scene.sceau-brise .droite { animation: tombe-droite 1s cubic-bezier(0.5, 0, 0.75, 0.3) forwards; }
+
+/* Étape 2 — le rabat s'ouvre */
+.scene.rabat-ouvert .env-rabat { transform: translateY(0) perspective(1200px) rotateX(180deg); }
+.scene.rabat-ouvert .env-ombre { opacity: 0; }
+
+/* Une fois ouvert, il passe derrière la feuille */
+.scene.rabat-derriere .env-rabat { z-index: 1; }
+
+/* Étape 3 — la feuille sort de l'enveloppe */
+.scene.lettre-sortie .feuille {
+  transform: translateY(calc(var(--hauteur-env) * -0.06 - var(--hauteur-pli) / 2));
+}
+
+/* Étape 4 — l'enveloppe tombe hors de l'écran */
+.scene.enveloppe-partie .feuille { z-index: 10; }
+.scene.enveloppe-partie .env-fond,
+.scene.enveloppe-partie .env-poche,
+.scene.enveloppe-partie .env-ombre { transform: translateY(110vh); }
+.scene.enveloppe-partie .env-rabat {
+  transform: translateY(110vh) perspective(1200px) rotateX(180deg);
+  transition: transform 1s cubic-bezier(0.55, 0, 0.8, 0.2);
+}
+
+/* Étape 5 — la feuille vient au centre */
+.scene.lettre-centree .feuille { transform: translateY(0); }
+
+/* Étape 6 — on déplie : d'abord le haut, puis le bas */
+.scene.depli-haut .pan-haut { transform: perspective(1400px) rotateX(0deg); }
+.scene.depli-haut .pan-haut .recto::after { opacity: 0; }
+.scene.depli-bas .pan-bas { transform: perspective(1400px) rotateX(0deg); }
+.scene.depli-bas .pan-bas .recto::after { opacity: 0; }
+
+/* Étape 7 — on peut lire */
+.scene.lecture .texte {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* ---------- 8. Les animations « clé » ---------- */
+
+@keyframes arrivee {
+  from { opacity: 0; transform: translateY(28px); }
+}
+@keyframes apparition {
+  from { opacity: 0; }
+}
+@keyframes onde {
+  0%   { transform: scale(0.9); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes tombe-gauche {
+  0%   { transform: none; }
+  18%  { transform: translateX(-5%) rotate(-6deg); }
+  100% { transform: translate(-60%, 160%) rotate(-50deg); opacity: 0; }
+}
+@keyframes tombe-droite {
+  0%   { transform: none; }
+  18%  { transform: translateX(5%) rotate(6deg); }
+  100% { transform: translate(55%, 170%) rotate(45deg); opacity: 0; }
+}
+
+
+/* ---------- 9. Si l'appareil demande moins d'animations ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
