@@ -26,18 +26,13 @@ const SALUTATION = "Ma Marine,";
 
 // Le corps de la lettre
 const TEXTE = `
-Ceci est un texte d'exemple pour voir à quoi ressemblera ta lettre. Remplace-le par tes propres mots dans le fichier lettre.js : c'est le seul fichier à modifier.
+Bli Bla Blo Bli Bla Blo Bli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla Blo
 
-Chaque paragraphe s'écrit mot après mot au moment où il apparaît à l'écran. Si la lettre est longue, elle défile à l'intérieur de la feuille, et la suite s'écrit pendant qu'on lit.
+Bli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla Blo
 
-Pour commencer un nouveau paragraphe, laisse simplement une ligne vide.
-Un retour à la ligne simple, comme ici,
-garde le texte dans le même paragraphe.
+Bli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla Blo
 
-Les apostrophes, les guillemets « comme ceux-ci » et les points d'exclamation fonctionnent normalement !
-
-Ce dernier paragraphe est un peu plus long, pour montrer comment la lettre se comporte quand le texte dépasse la hauteur de la feuille. Sur un téléphone, il suffit de faire glisser le doigt vers le haut pour lire la suite ; sur un ordinateur, la molette de la souris fait la même chose. La signature, en bas, s'écrit à la main une fois qu'on arrive au bout.
-`;
+Bli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla BloBli Bla Blo Bli Bla Blo
 
 // En bas de la lettre, en écriture manuscrite
 const SIGNATURE = "Max";
