@@ -198,8 +198,8 @@ function commencerEcriture() {
         }
       });
     },
-    // « visible » = son haut a dépassé 85 % de la hauteur de la feuille
-    { root: texte, rootMargin: "0px 0px -15% 0px" }
+    // « visible » = son haut a dépassé 95 % de la hauteur de la feuille
+    { root: texte, rootMargin: "0px 0px -5% 0px" }
   );
 
   observateur.observe(zoneSalutation);

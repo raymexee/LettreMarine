@@ -514,9 +514,9 @@ body.la-nuit .feuille {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(1.6rem, 8%, 3.4rem) clamp(1.3rem, 8.5%, 3.4rem);
-  /* grande marge en bas : la fin de la lettre peut toujours remonter
-     assez haut pour être « vue » et s'écrire (voir script.js, section 4) */
-  padding-bottom: calc(var(--hauteur-feuille) * 0.2);
+  /* marge en bas : juste assez pour que le bouton reste hors du fondu,
+     et que la fin de la lettre soit « vue » (voir script.js, section 4) */
+  padding-bottom: calc(var(--hauteur-feuille) * 0.03 + 1.5rem);
   font-size: clamp(1rem, calc(var(--largeur-feuille) * 0.034), 1.15rem);
   line-height: 1.75;
   opacity: 0;
@@ -624,7 +624,7 @@ body.la-nuit .feuille {
 /* Bouton tout en bas */
 .refermer {
   display: block;
-  margin: 3.5em auto 0.5em;
+  margin: 2.6em auto 0;
   padding: 0.4em 0.8em;
   border: 0;
   background: none;
